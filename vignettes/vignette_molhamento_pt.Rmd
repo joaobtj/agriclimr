@@ -14,6 +14,7 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+
 ```
 
 ## Introdução
@@ -131,11 +132,12 @@ molhamento_h
 # Soma do molhamento foliar diário
 sum(molhamento_h)
 
+
 ```
 
 ### Processamento de Séries Temporais Diárias
 
-Na rotina operacional, você utilizará a função principal `daily_to_hourly_lwd()`, que realiza toda a esteira de desagregação interna e retorna um conjunto estruturado.
+Na rotina operacional, você utilizará a função principal `daily_to_hourly_lwd()`, que realiza toda a esteira de desagregação interna. Por padrão (`output = "daily"`), ela retorna os totais diários consolidados de DMF; defina `output = "hourly"` para inspecionar a série temporal horária completa.
 
 ```{r}
 
@@ -143,14 +145,27 @@ library(agriclimr)
 
 # Criando uma série de dados diários de exemplo (5 dias contínuos)
 dados_diarios <- tibble::tibble(
-  data    = as.Date("2026-06-01") + 0:4,
-  lat     = rep(-27.3, 5),
-  tmin    = c(12.0, 13.5, 11.0, 10.5, 14.0),
-  tmax    = c(22.0, 24.5, 21.0, 19.5, 23.0),
+  data     = as.Date("2026-06-01") + 0:4,
+  lat      = rep(-27.3, 5),
+  tmin     = c(12.0, 13.5, 11.0, 10.5, 14.0),
+  tmax     = c(22.0, 24.5, 21.0, 19.5, 23.0),
   ur_media = c(80, 75, 85, 90, 70)
 )
 
-# Aplicando a função automatizada do pacote
+# Aplicando a função automatizada do pacote (saída diária consolidada por padrão)
+resultado_diario <- daily_to_hourly_lwd(
+  data = dados_diarios,
+  date_col = data,
+  t_min_col = tmin,
+  t_max_col = tmax,
+  rh_daily_col = ur_media,
+  lat_col = lat,
+  rh_threshold = 85
+)
+
+resultado_diario
+
+# Solicitando a saída horária completa
 resultado_horario <- daily_to_hourly_lwd(
   data = dados_diarios,
   date_col = data,
@@ -158,14 +173,15 @@ resultado_horario <- daily_to_hourly_lwd(
   t_max_col = tmax,
   rh_daily_col = ur_media,
   lat_col = lat,
-  rh_threshold = 85 
+  rh_threshold = 85,
+  output = "hourly"
 )
 
 # Visualizando os primeiros registros estruturados
 head(resultado_horario, 12)
 
-```
 
+```
 
 ## Referências Bibliográficas
 
