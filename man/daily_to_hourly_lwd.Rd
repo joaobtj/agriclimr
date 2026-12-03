@@ -2,7 +2,7 @@
 % Please edit documentation in R/leaf_wetness.R
 \name{daily_to_hourly_lwd}
 \alias{daily_to_hourly_lwd}
-\title{Disaggregate Daily Weather Data to Hourly Leaf Wetness Duration}
+\title{Estimate Leaf Wetness Duration from Daily Weather Data}
 \usage{
 daily_to_hourly_lwd(
   data,
@@ -11,7 +11,8 @@ daily_to_hourly_lwd(
   t_max_col,
   rh_daily_col,
   lat_col,
-  rh_threshold = 85
+  rh_threshold = 85,
+  output = c("daily", "hourly")
 )
 }
 \arguments{
@@ -29,19 +30,26 @@ daily_to_hourly_lwd(
 
 \item{rh_threshold}{A single numeric value indicating the RH percentage above which leaf
 wetness is assumed to occur. Default is 85\% based on optimized regional validations.}
+
+\item{output}{Character string specifying the temporal resolution of the returned data frame.
+Either \code{"daily"} (default) for daily consolidated LWD totals or \code{"hourly"}
+for the expanded 24-hour time series.}
 }
 \value{
-A tibble (data frame) expanded to hourly resolution (24 rows per original daily row)
-with four columns: \code{datetime} (POSIXct), \code{temperature_hourly} (°C), \code{rh_hourly} (\\%),
+A tibble (data frame).
+If \code{output = "daily"} (default), returns one row per original day with two columns:
+\code{date} (Date) and \code{lwd_daily_sum} (total wet hours in that day).
+If \code{output = "hourly"}, returns 24 rows per original day with five columns:
+\code{datetime} (POSIXct), \code{temperature_hourly} (°C), \code{rh_hourly} (\%),
 \code{leaf_wetness_hourly} (binary 0/1), and \code{lwd_daily_sum} (total wet hours in that day).
 }
 \description{
 Takes a daily data frame containing temperature extrema and average
 relative humidity, reconstructs the hourly parameters internally, and computes
-the hourly leaf wetness presence along with its daily operational hour sum.
+leaf wetness duration (LWD). Returns either consolidated daily totals (default)
+or the full hourly time series.
 }
 \examples{
-# Sample daily dataset matching your exact input structure with 5 continuous days
 daily_series <- tibble::tibble(
   date = as.Date("2026-06-01") + 0:4,
   lat = rep(-27.3, 5),
@@ -50,5 +58,9 @@ daily_series <- tibble::tibble(
   rh_mean = c(80, 75, 85, 90, 70)
 )
 
-daily_to_hourly_lwd(daily_series, date, tmin, tmax, rh_mean, lat, rh_threshold = 85)
+# Daily consolidated output (default)
+daily_to_hourly_lwd(daily_series, date, tmin, tmax, rh_mean, lat)
+
+# Full hourly output
+daily_to_hourly_lwd(daily_series, date, tmin, tmax, rh_mean, lat, output = "hourly")
 }

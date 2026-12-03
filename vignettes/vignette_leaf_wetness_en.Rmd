@@ -14,6 +14,7 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+
 ```
 
 ## Introduction
@@ -130,11 +131,12 @@ molhamento_h
 # Sum of daily leaf wetness
 sum(molhamento_h)
 
+
 ```
 
 ### Processing Daily Time Series
 
-In operational routines, you will use the main function `daily_to_hourly_lwd()`, which manages the entire internal disaggregation workflow and returns a structured output.
+In operational routines, you will use the main function `daily_to_hourly_lwd()`, which manages the entire internal disaggregation workflow. By default (`output = "daily"`), it returns consolidated daily LWD totals; set `output = "hourly"` to inspect the full 24-hour time series.
 
 ```{r}
 library(agriclimr)
@@ -148,7 +150,20 @@ dados_diarios <- tibble::tibble(
   ur_media = c(80, 75, 85, 90, 70)
 )
 
-# Applying the automated package function
+# Applying the automated package function (daily consolidated output by default)
+resultado_diario <- daily_to_hourly_lwd(
+  data = dados_diarios,
+  date_col = data,
+  t_min_col = tmin,
+  t_max_col = tmax,
+  rh_daily_col = ur_media,
+  lat_col = lat,
+  rh_threshold = 85
+)
+
+resultado_diario
+
+# Requesting the full hourly output
 resultado_horario <- daily_to_hourly_lwd(
   data = dados_diarios,
   date_col = data,
@@ -156,11 +171,13 @@ resultado_horario <- daily_to_hourly_lwd(
   t_max_col = tmax,
   rh_daily_col = ur_media,
   lat_col = lat,
-  rh_threshold = 85 
+  rh_threshold = 85,
+  output = "hourly"
 )
 
 # Viewing the first structured records
 head(resultado_horario, 12)
+
 
 ```
 
@@ -169,3 +186,4 @@ head(resultado_horario, 12)
 * **Zito, S., Castel, T., Richard, Y., Rega, M., & Bois, B. (2020).** Optimization of a leaf wetness duration model. *Agricultural and Forest Meteorology*, 291, 108087.
 * **Wann, M., Yen, D., & Gold, H. J. (1985).** Evaluation and calibration of three models for daily cycle of air temperature. *Agricultural and Forest Meteorology*, 34(2), 121-128.
 * **Sentelhas, P. C., Dalla Marta, A., Orlandini, S., Santos, E. A., Gillespie, T. J., & Gleason, M. L. (2008).** Suitability of relative humidity as an estimator of leaf wetness duration. *Agricultural and Forest Meteorology*, 148(3), 392-400.
+
