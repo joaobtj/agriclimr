@@ -259,7 +259,10 @@ estimation functions for a single day:</p>
 </h3>
 <p>In operational routines, you will use the main function
 <code><a href="../reference/daily_to_hourly_lwd.html">daily_to_hourly_lwd()</a></code>, which manages the entire internal
-disaggregation workflow and returns a structured output.</p>
+disaggregation workflow. By default (<code>output = "daily"</code>), it
+returns consolidated daily LWD totals; set
+<code>output = "hourly"</code> to inspect the full 24-hour time
+series.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/joaobtj/agriclimr" class="external-link">agriclimr</a></span><span class="op">)</span></span>
 <span></span>
@@ -272,7 +275,28 @@ disaggregation workflow and returns a structured output.</p>
 <span>  ur_media <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">75</span>, <span class="fl">85</span>, <span class="fl">90</span>, <span class="fl">70</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Applying the automated package function</span></span>
+<span><span class="co"># Applying the automated package function (daily consolidated output by default)</span></span>
+<span><span class="va">resultado_diario</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/daily_to_hourly_lwd.html">daily_to_hourly_lwd</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">dados_diarios</span>,</span>
+<span>  date_col <span class="op">=</span> <span class="va">data</span>,</span>
+<span>  t_min_col <span class="op">=</span> <span class="va">tmin</span>,</span>
+<span>  t_max_col <span class="op">=</span> <span class="va">tmax</span>,</span>
+<span>  rh_daily_col <span class="op">=</span> <span class="va">ur_media</span>,</span>
+<span>  lat_col <span class="op">=</span> <span class="va">lat</span>,</span>
+<span>  rh_threshold <span class="op">=</span> <span class="fl">85</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">resultado_diario</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 2</span></span></span>
+<span><span class="co">#&gt;   date       lwd_daily_sum</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 2026-06-01            12</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 2026-06-02            13</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 2026-06-03            16</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 2026-06-04            15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 2026-06-05             7</span></span>
+<span></span>
+<span><span class="co"># Requesting the full hourly output</span></span>
 <span><span class="va">resultado_horario</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/daily_to_hourly_lwd.html">daily_to_hourly_lwd</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">dados_diarios</span>,</span>
 <span>  date_col <span class="op">=</span> <span class="va">data</span>,</span>
@@ -280,7 +304,8 @@ disaggregation workflow and returns a structured output.</p>
 <span>  t_max_col <span class="op">=</span> <span class="va">tmax</span>,</span>
 <span>  rh_daily_col <span class="op">=</span> <span class="va">ur_media</span>,</span>
 <span>  lat_col <span class="op">=</span> <span class="va">lat</span>,</span>
-<span>  rh_threshold <span class="op">=</span> <span class="fl">85</span> </span>
+<span>  rh_threshold <span class="op">=</span> <span class="fl">85</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"hourly"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Viewing the first structured records</span></span>

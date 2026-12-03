@@ -1,9 +1,9 @@
-# Disaggregate Daily Weather Data to Hourly Leaf Wetness Duration
+# Estimate Leaf Wetness Duration from Daily Weather Data
 
 Takes a daily data frame containing temperature extrema and average
 relative humidity, reconstructs the hourly parameters internally, and
-computes the hourly leaf wetness presence along with its daily
-operational hour sum.
+computes leaf wetness duration (LWD). Returns either consolidated daily
+totals (default) or the full hourly time series.
 
 ## Usage
 
@@ -15,7 +15,8 @@ daily_to_hourly_lwd(
   t_max_col,
   rh_daily_col,
   lat_col,
-  rh_threshold = 85
+  rh_threshold = 85,
+  output = c("daily", "hourly")
 )
 ```
 
@@ -54,17 +55,24 @@ daily_to_hourly_lwd(
   wetness is assumed to occur. Default is 85% based on optimized
   regional validations.
 
+- output:
+
+  Character string specifying the temporal resolution of the returned
+  data frame. Either `"daily"` (default) for daily consolidated LWD
+  totals or `"hourly"` for the expanded 24-hour time series.
+
 ## Value
 
-A tibble (data frame) expanded to hourly resolution (24 rows per
-original daily row) with four columns: `datetime` (POSIXct),
-`temperature_hourly` (°C), `rh_hourly` (\\ `leaf_wetness_hourly` (binary
-0/1), and `lwd_daily_sum` (total wet hours in that day).
+A tibble (data frame). If `output = "daily"` (default), returns one row
+per original day with two columns: `date` (Date) and `lwd_daily_sum`
+(total wet hours in that day). If `output = "hourly"`, returns 24 rows
+per original day with five columns: `datetime` (POSIXct),
+`temperature_hourly` (°C), `rh_hourly` (%), `leaf_wetness_hourly`
+(binary 0/1), and `lwd_daily_sum` (total wet hours in that day).
 
 ## Examples
 
 ``` r
-# Sample daily dataset matching your exact input structure with 5 continuous days
 daily_series <- tibble::tibble(
   date = as.Date("2026-06-01") + 0:4,
   lat = rep(-27.3, 5),
@@ -73,7 +81,19 @@ daily_series <- tibble::tibble(
   rh_mean = c(80, 75, 85, 90, 70)
 )
 
-daily_to_hourly_lwd(daily_series, date, tmin, tmax, rh_mean, lat, rh_threshold = 85)
+# Daily consolidated output (default)
+daily_to_hourly_lwd(daily_series, date, tmin, tmax, rh_mean, lat)
+#> # A tibble: 5 × 2
+#>   date       lwd_daily_sum
+#>   <date>             <dbl>
+#> 1 2026-06-01            12
+#> 2 2026-06-02            13
+#> 3 2026-06-03            16
+#> 4 2026-06-04            15
+#> 5 2026-06-05             7
+
+# Full hourly output
+daily_to_hourly_lwd(daily_series, date, tmin, tmax, rh_mean, lat, output = "hourly")
 #> # A tibble: 120 × 5
 #>    datetime            temperature_hourly rh_hourly leaf_wetness_hourly
 #>    <dttm>                           <dbl>     <dbl>               <dbl>

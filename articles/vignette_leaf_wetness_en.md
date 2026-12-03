@@ -174,8 +174,9 @@ sum(molhamento_h)
 
 In operational routines, you will use the main function
 [`daily_to_hourly_lwd()`](https://joaobtj.github.io/agriclimr/reference/daily_to_hourly_lwd.md),
-which manages the entire internal disaggregation workflow and returns a
-structured output.
+which manages the entire internal disaggregation workflow. By default
+(`output = "daily"`), it returns consolidated daily LWD totals; set
+`output = "hourly"` to inspect the full 24-hour time series.
 
 ``` r
 
@@ -190,7 +191,28 @@ dados_diarios <- tibble::tibble(
   ur_media = c(80, 75, 85, 90, 70)
 )
 
-# Applying the automated package function
+# Applying the automated package function (daily consolidated output by default)
+resultado_diario <- daily_to_hourly_lwd(
+  data = dados_diarios,
+  date_col = data,
+  t_min_col = tmin,
+  t_max_col = tmax,
+  rh_daily_col = ur_media,
+  lat_col = lat,
+  rh_threshold = 85
+)
+
+resultado_diario
+#> # A tibble: 5 × 2
+#>   date       lwd_daily_sum
+#>   <date>             <dbl>
+#> 1 2026-06-01            12
+#> 2 2026-06-02            13
+#> 3 2026-06-03            16
+#> 4 2026-06-04            15
+#> 5 2026-06-05             7
+
+# Requesting the full hourly output
 resultado_horario <- daily_to_hourly_lwd(
   data = dados_diarios,
   date_col = data,
@@ -198,7 +220,8 @@ resultado_horario <- daily_to_hourly_lwd(
   t_max_col = tmax,
   rh_daily_col = ur_media,
   lat_col = lat,
-  rh_threshold = 85 
+  rh_threshold = 85,
+  output = "hourly"
 )
 
 # Viewing the first structured records

@@ -81,7 +81,7 @@ Leaf wetness duration modeling.
 - [`estimate_lwd_rh()`](https://joaobtj.github.io/agriclimr/reference/estimate_lwd_rh.md)
   : Estimate Leaf Wetness Duration (LWD)
 - [`daily_to_hourly_lwd()`](https://joaobtj.github.io/agriclimr/reference/daily_to_hourly_lwd.md)
-  : Disaggregate Daily Weather Data to Hourly Leaf Wetness Duration
+  : Estimate Leaf Wetness Duration from Daily Weather Data
 
 # Articles
 

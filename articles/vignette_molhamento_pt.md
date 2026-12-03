@@ -175,8 +175,10 @@ sum(molhamento_h)
 
 Na rotina operacional, você utilizará a função principal
 [`daily_to_hourly_lwd()`](https://joaobtj.github.io/agriclimr/reference/daily_to_hourly_lwd.md),
-que realiza toda a esteira de desagregação interna e retorna um conjunto
-estruturado.
+que realiza toda a esteira de desagregação interna. Por padrão
+(`output = "daily"`), ela retorna os totais diários consolidados de DMF;
+defina `output = "hourly"` para inspecionar a série temporal horária
+completa.
 
 ``` r
 
@@ -185,14 +187,35 @@ library(agriclimr)
 
 # Criando uma série de dados diários de exemplo (5 dias contínuos)
 dados_diarios <- tibble::tibble(
-  data    = as.Date("2026-06-01") + 0:4,
-  lat     = rep(-27.3, 5),
-  tmin    = c(12.0, 13.5, 11.0, 10.5, 14.0),
-  tmax    = c(22.0, 24.5, 21.0, 19.5, 23.0),
+  data     = as.Date("2026-06-01") + 0:4,
+  lat      = rep(-27.3, 5),
+  tmin     = c(12.0, 13.5, 11.0, 10.5, 14.0),
+  tmax     = c(22.0, 24.5, 21.0, 19.5, 23.0),
   ur_media = c(80, 75, 85, 90, 70)
 )
 
-# Aplicando a função automatizada do pacote
+# Aplicando a função automatizada do pacote (saída diária consolidada por padrão)
+resultado_diario <- daily_to_hourly_lwd(
+  data = dados_diarios,
+  date_col = data,
+  t_min_col = tmin,
+  t_max_col = tmax,
+  rh_daily_col = ur_media,
+  lat_col = lat,
+  rh_threshold = 85
+)
+
+resultado_diario
+#> # A tibble: 5 × 2
+#>   date       lwd_daily_sum
+#>   <date>             <dbl>
+#> 1 2026-06-01            12
+#> 2 2026-06-02            13
+#> 3 2026-06-03            16
+#> 4 2026-06-04            15
+#> 5 2026-06-05             7
+
+# Solicitando a saída horária completa
 resultado_horario <- daily_to_hourly_lwd(
   data = dados_diarios,
   date_col = data,
@@ -200,7 +223,8 @@ resultado_horario <- daily_to_hourly_lwd(
   t_max_col = tmax,
   rh_daily_col = ur_media,
   lat_col = lat,
-  rh_threshold = 85 
+  rh_threshold = 85,
+  output = "hourly"
 )
 
 # Visualizando os primeiros registros estruturados
